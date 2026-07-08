@@ -106,8 +106,8 @@ end
 
 ---@param level Level
 function M.update(level)
-  seed = Game():GetSeeds():GetStartSeed()
   stage = level:GetStage()
+  seed = Game():GetSeeds():GetStageSeed(stage)
   stage_type = level:GetStageType()
   dimension = get_current_dimension(level)
   for type, _ in pairs(M.items.passive) do
@@ -130,12 +130,14 @@ end
 function M.check()
   if has_changed then return end
 
-  if Game():GetSeeds():GetStartSeed() ~= seed then
+  local level = Game():GetLevel()
+  local current_stage = level:GetStage()
+  local current_stage_type = level:GetStageType()
+  if Game():GetSeeds():GetStageSeed(current_stage) ~= seed then
     has_changed = true
   end
 
-  local level = Game():GetLevel()
-  if level:GetStage() ~= stage or level:GetStageType() ~= stage_type then
+  if current_stage ~= stage or current_stage_type ~= stage_type then
     has_changed = true
   end
 

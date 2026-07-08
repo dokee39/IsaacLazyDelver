@@ -42,10 +42,20 @@ local function update_pos_origin()
       end
     end
   end
-  local center_pos = Isaac.WorldToRenderPosition(Vector(320, 280))
+
+  local anchor_x, anchor_y
+  if MinimapAPI and not MinimapAPI:GetConfig("Disable") then
+    local tr = MinimapAPI:GetScreenTopRight()
+    anchor_x = tr.X - MinimapAPI:GetConfig("PositionX") + 1
+    anchor_y = tr.Y + MinimapAPI:GetConfig("PositionY") + 1
+  else
+    local center_pos = Isaac.WorldToRenderPosition(Vector(320, 280))
+    anchor_x = center_pos.X * 2 - 5 - Options.HUDOffset * 24
+    anchor_y = 5 + Options.HUDOffset * 13
+  end
   pos_origin = Vector(
-    center_pos.X * 2 - (right_col + 1) * CELL_W - 5 - Options.HUDOffset * 24,
-    -top_row * CELL_H + 5 + Options.HUDOffset * 13
+    anchor_x - (right_col + 1) * CELL_W,
+    anchor_y - top_row * CELL_H
   )
   mirror_offset = left_col + right_col
 end
@@ -64,7 +74,8 @@ local function check_real_and_clear_fake()
         local desc = rooms:Get(lid)
         if desc and desc.DisplayFlags == 0 then
           all_found = false
-          break
+        elseif secret_type ~= C.SECRET_TYPE.ULTRA then
+          map.clear_fake_neighbors(lid)
         end
       end
     end
@@ -109,7 +120,7 @@ local function update_marker()
       goto continue
     end
 
-    local all_visible = true
+    local any_visible = false
     local all_checked = true
     for _, entry in ipairs(cand.entries) do
       if not entry.checked then
@@ -128,13 +139,12 @@ local function update_marker()
       end
 
       local desc = rooms:Get(lid)
-      if desc and desc.DisplayFlags == 0 then
-        all_visible = false
-        break
+      if desc and desc.DisplayFlags ~= 0 then
+        any_visible = true
       end
     end
 
-    if not all_visible then
+    if not any_visible then
       cand.marker_status = C.MARKER.STATUS.HIDDEN
     elseif not all_checked then
       cand.marker_status = C.MARKER.STATUS.DIM
@@ -201,6 +211,9 @@ function M.render()
     end
     local pos = Vector(pos_origin.X + c * CELL_W + 8,
                         pos_origin.Y + r * CELL_H + 7)
+    if is_mirror and MinimapAPI and not MinimapAPI:GetConfig("Disable") then
+      pos = Vector(pos.X - 9, pos.Y)
+    end
     local colors = C.MARKER.COLORS[cand.secret_type]
     local alpha = C.MARKER.ALPHA[cand.marker_status]
     marker_sprite.Color = Color(

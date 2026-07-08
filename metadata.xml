@@ -1,35 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <metadata>
-    <name>Lazy Delver</name>
-    <directory>lazy_delver</directory>
+    <name>Lazy Delver Dev</name>
+    <directory>lazy_delver_dev</directory>
     <id>3751630929</id>
     <description>
-[strike]WORKS ON MY MACHINE[/strike] [url=https://github.com/dokee39/IsaacLazyDelver]GitHub[/url]
-
-Primarily for [b]Repentance[/b]; other versions are untested but may be compatible.
-主要适用于[b]忏悔[/b]版本，其他版本未经测试但可能兼容。
+[url=https://github.com/dokee39/IsaacLazyDelver]GitHub[/url] | [url=https://www.bilibili.com/video/BV1GQ7H6fEPv/]Bilibili[/url]
 
 [h1]Lazy Delver[/h1]
 
-Marks possible locations for Secret Rooms and Super Secret Rooms on the mini-map, gradually eliminating incorrect candidates as you explore.
+Puts markers on the minimap showing where Secret Rooms and Super Secret Rooms [i]could[/i] be. As you explore, the wrong ones get crossed off.
 
 [h2]Usage[/h2]
 [list]
-[*][b]Hold Tab[/b] to show markers
+[*][b]Hold Tab[/b] to show the markers
 [*]Marker colors:
 [list]
-[*][b]White[/b] — Normal Secret Room candidate
+[*][b]White[/b] — normal Secret Room candidate
 [*][b]Gold[/b] — Super Secret Room candidate
-[*][b]Red[/b] — Ultra Secret Room candidate (only shown while holding Red Key / Cracked Key / Soul of Cain)
+[*][b]Red[/b] — Ultra Secret Room candidate (only shows up while holding Red Key / Cracked Key / Soul of Cain)
 [/list]
 [*]Marker brightness:
 [list]
-[*][b]Bright[/b] — All adjacent rooms have been entered and the door‑to‑wall path is passable
-[*][b]Dim[/b] — Some adjacent rooms have not yet been explored
+[*][b]Bright[/b] — all adjacent rooms have been entered and the path from door to wall is passable
+[*][b]Dim[/b] — some adjacent rooms haven't been explored yet
 [/list]
-[*]After entering a room, if a candidate’s door‑to‑wall path is blocked (a solid wall with no door), that candidate is removed
-[*]Bomb explodes near a door position → if the corresponding candidate is a fake, its marker is removed
-[*]Once the real Secret Room appears on the floor map, all fake candidates of the same type are automatically cleared
+[*]After entering a room, if a candidate's door-to-wall path is blocked (solid wall, no door), that candidate is removed
+[*]Bomb goes off near a door spot → if the corresponding candidate is fake, its marker is removed
+[*]Once the real Secret Room shows up on the floor map, all fake candidates of the same type are cleared automatically
+[/list]
+
+[h2]FAQ[/h2]
+[list]
+[*]Works with Repentance+? — Yes.
+[*]Does it support Ultra Secret Rooms? — Yes.
+[*]Is it compatible with MiniMAPI and GoodTrip? — Yes.
+[*]Can I use it with a controller? — Just hold the button that shows the map.
+[*]Does it support multiplayer? — No.
+[*]What this mod is about:
+[list]
+[*]A helper that marks possible secret room spots, so you don't have to guess as much.
+[*]It doesn't directly reveal the real secret room, so it has minimal impact on game balance.
+[*]You still need to know how secret rooms work — see the [url=https://bindingofisaacrebirth.wiki.gg/wiki/Secret_Room]wiki[/url].
+[*]Tips: normal Secret Rooms are more likely to have three adjacent rooms; Super Secret Rooms may be close to the Boss Room ([url=https://bindingofisaacrebirth.wiki.gg/wiki/Level_Generation]Level Generation[/url] says Super Secret Rooms spawn far from the starting room).
+[/list]
 [/list]
 
 [h2]Compatible Items &amp; Special Handling[/h2]
@@ -61,21 +74,24 @@ Marks possible locations for Secret Rooms and Super Secret Rooms on the mini-map
 [*]YO LISTEN!
 [*]Spelunker Hat
 [/list]
-[*]Compatible with Mirrored World
-[*]Curse of the Lost / Home / the Ascent / Greed Mode / special rooms not displayed on the map: not handled
+[*]Works with the Mirrored World
+[*]Curse of the Lost / Home / the Ascent / Greed Mode / rooms that don't show up on the map: not handled
+[*]Handles the case where Fragmented Card / Luna causes multiple secret rooms of the same type
+[*]Handles Dice Room / Forget Me Now resetting the floor
+[*]Compatible with other mods like MiniMAPI / GoodTrip
 [/list]
 
 [h2]Notes[/h2]
 [list]
-[*]Because The Binding of Isaac does not provide mini‑map APIs, it is not possible to freely draw on or inspect the mini-map state. Markers can therefore only be shown by manually calculating positions when Tab is pressed.
-[*]Normal Secret Rooms typically connect to 2 or more rooms. Only in extremely rare cases does a Normal Secret Room connect to just one room. Therefore, the mod only marks candidate positions with 2 or more connections, while guaranteeing that the real Secret Room is always marked. The same applies to Ultra Secret Rooms.
-[*]The candidate markers may not cover every edge case. If you find a reproducible issue, please report it via an issue or in the comments.
-[*]Bomb detection range is limited (radius ~80 pixels); an explosion must occur close to the door position for it to trigger exclusion. Using Terra / rock wave or other methods will [b]not[/b] remove candidates.
+[*]Isaac doesn't give us any minimap API, so there's no way to freely draw on or check the minimap state. The markers can only be calculated by hand and shown when Tab is pressed.
+[*]The candidate markers might not cover every edge case. If you run into something reproducible, let me know via an issue or in the comments.
+[*]Normal Secret Rooms usually connect to 2 or more rooms. It's very rare for one to connect to just a single room, so the mod only marks candidates with 2+ connections — but the real Secret Room is always marked. Same goes for Ultra Secret Rooms.
+[*]Bomb detection range is limited (roughly 80px radius); the explosion needs to happen close to the door spot to trigger removal. Using Terra / rock wave or other methods won't remove candidates.
 [/list]
 
 [h1]Lazy Delver[/h1]
 
-在下小地图上标记隐藏房和超级隐藏房的[b]可能位置[/b]，随探索逐步排除错误位置。
+在小地图上标记隐藏房和超级隐藏房的[b]可能位置[/b]，随探索逐步排除错误位置。
 
 [h2]用法[/h2]
 [list]
@@ -94,6 +110,22 @@ Marks possible locations for Secret Rooms and Super Secret Rooms on the mini-map
 [*]进入房间后，若某个候选位置的门到墙路径被阻断（墙壁完整无门），该候选被移除
 [*]炸弹在门位附近爆炸 → 若对应的是假候选则排除标记
 [*]真实隐藏房在楼层地图上出现后，同类假候选自动清除
+[/list]
+
+[h2]常见问题[/h2]
+[list]
+[*]忏悔+ 可以用吗？ — 可以
+[*]是否支持红隐（究极隐藏房）？ — 支持
+[*]是否兼容 minimapi 和 good trip？ — 兼容
+[*]手柄可以用吗？ — 按住显示地图的按键即可
+[*]支持联机使用吗？ — 不支持
+[*]模组定位：
+[list]
+[*]标记候选隐藏房的辅助工具，减轻探索负担
+[*]不直接标记真实隐藏房，对游戏平衡性影响较小
+[*]仍然需要熟悉隐藏房相关规则，参见 [url=https://isaac.huijiwiki.com/wiki/%E9%9A%90%E8%97%8F%E6%88%BF]wiki[/url]
+[*]Tips: 普通隐藏房拥有三个相邻房间的概率更高, 超级隐藏房可能靠近头目房 ([url=https://isaac.huijiwiki.com/wiki/%E6%A5%BC%E5%B1%82%E7%94%9F%E6%88%90]楼层生成[/url]时超隐离起始房间远)
+[/list]
 [/list]
 
 [h2]兼容物品与特殊情况处理[/h2]
@@ -127,6 +159,9 @@ Marks possible locations for Secret Rooms and Super Secret Rooms on the mini-map
 [/list]
 [*]兼容镜像世界
 [*]迷途诅咒/家/回溯/贪婪模式/不在地图上的特殊房间：不处理
+[*]支持塔罗牌残片/月亮导致出现多个同类型隐藏房的情况
+[*]支持骰子房/遗忘药重置楼层的情况
+[*]兼容 MiniMAPI / GoodTrip 等其他模组
 [/list]
 
 [h2]注意事项[/h2]
@@ -136,7 +171,7 @@ Marks possible locations for Secret Rooms and Super Secret Rooms on the mini-map
 [*]普通隐藏房一般与大于等于 2 个房间相连接，只有在极少数情况下，普通隐藏房才只与一个房间相连接，因此模组仅标记连接数大于等于二的候选位置，但保证真实隐藏房一定被标记。究极隐藏房也类似。
 [*]炸弹检测范围有限（半径约 80 像素），需在门位附近爆炸才能触发排除。使用地球/岩石波等其他手段不会排除候选。
 [/list]</description>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <visibility>Public</visibility>
     <tag id="Lua"/>
     <tag id="Rooms"/>
