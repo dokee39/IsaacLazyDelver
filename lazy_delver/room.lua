@@ -58,18 +58,17 @@ end
 local function visit(room_obj)
   local visited = {}
   local w, h = room_obj:GetGridWidth(), room_obj:GetGridHeight()
-  local size = room_obj:GetGridSize()
   local grid = make_grid(room_obj)
 
   for r = 0, h - 1 do visited[r] = {} end
-  for gid = 0, size - 1 do
-    local ge = room_obj:GetGridEntity(gid)
-    if ge and ge:GetType() == GridEntityType.GRID_DOOR then
-      local r, c = gid // w, gid % w
-      if r == 0      then dfs(visited, grid, 1,     c) end
-      if r == h - 1  then dfs(visited, grid, h - 2, c) end
-      if c == 0      then dfs(visited, grid, r,     1) end
-      if c == w - 1  then dfs(visited, grid, r, w - 2) end
+  for slot = 0, DoorSlot.NUM_DOOR_SLOTS - 1 do
+    local door = room_obj:GetDoor(slot)
+    if door then
+      local gid = door:GetGridIndex()
+      if gid >= 0 then
+        local delta = geo.DIR_DELTA[slot % 4]
+        dfs(visited, grid, gid // w - delta.R, gid % w - delta.C)
+      end
     end
   end
 

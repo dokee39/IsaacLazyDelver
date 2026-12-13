@@ -19,18 +19,17 @@ local CELL_H = 15
 
 local marker_sprite = Sprite()
 marker_sprite:Load("gfx/lazy_delver/marker.anm2", true)
-marker_sprite:SetFrame(marker_sprite:GetDefaultAnimation(), 1)
-
-local pos_origin = Vector.Zero
-local mirror_offset = 0
+marker_sprite:SetFrame(marker_sprite:GetDefaultAnimation(), 0)
 
 local function update_pos_origin()
-  local rooms = Game():GetLevel():GetRooms()
+  local level = Game():GetLevel()
+  local rooms = level:GetRooms()
   local top_row, left_col, right_col = 13, 13, -1
 
   for lid = 0, rooms.Size - 1 do
     local desc = rooms:Get(lid)
-    if desc and desc.DisplayFlags ~= 0 then
+    if desc and desc.Data and desc.DisplayFlags ~= 0 and
+       GetPtrHash(level:GetRoomByIdx(desc.SafeGridIndex)) == GetPtrHash(desc) then
       local tl_cid = desc.GridIndex
       local offsets = geo.SHAPE_OFFSETS[desc.Data.Shape]
       for _, offset in ipairs(offsets) do
@@ -53,11 +52,12 @@ local function update_pos_origin()
     anchor_x = center_pos.X * 2 - 5 - Options.HUDOffset * 24
     anchor_y = 5 + Options.HUDOffset * 13
   end
-  pos_origin = Vector(
+  local pos_origin = Vector(
     anchor_x - (right_col + 1) * CELL_W,
     anchor_y - top_row * CELL_H
   )
-  mirror_offset = left_col + right_col
+  local mirror_offset = left_col + right_col
+  return pos_origin, mirror_offset
 end
 
 local function check_real_and_clear_fake()
@@ -94,17 +94,24 @@ local function check_real_and_clear_fake()
   end
 end
 
-local function clear_ultra_fake()
+local function clear_fake_by_rooms()
+  local level = Game():GetLevel()
   for cid, cand in pairs(map.candidates) do
-    if cand.secret_type ~= C.SECRET_TYPE.ULTRA then goto continue end
     if cand.lid then goto continue end
 
-    local level = Game():GetLevel()
-    for _, n_cid in pairs(geo.get_neighbors(cid)) do
-      local n_desc = level:GetRoomByIdx(n_cid)
-      if n_desc and n_desc.Data then
-        map.candidates[cid] = nil
-        break
+    local desc = level:GetRoomByIdx(cid)
+    if desc and desc.Data and desc.DisplayFlags ~= 0 then
+      map.candidates[cid] = nil
+      goto continue
+    end
+
+    if cand.secret_type == C.SECRET_TYPE.ULTRA then
+      for _, n_cid in pairs(geo.get_neighbors(cid)) do
+        local n_desc = level:GetRoomByIdx(n_cid)
+        if n_desc and n_desc.Data and n_desc.VisitedCount > 0 then
+          map.candidates[cid] = nil
+          break
+        end
       end
     end
 
@@ -159,22 +166,21 @@ end
 function M.tab_hold_check()
   if state.is_ignored() then return end
 
-  local controller_id = Isaac.GetPlayer(0).ControllerIndex
-  if Input.IsActionPressed(ButtonAction.ACTION_MAP, controller_id) then
+  if Input.IsActionPressed(ButtonAction.ACTION_MAP, -1) then
     tab_hold_cnt = math.min(tab_hold_cnt + 1, TAB_HOLD_MAX)
+    if tab_hold_cnt > 0 then need_refresh = true end
   else
     tab_hold_cnt = math.max(tab_hold_cnt - 2, -TAB_HOLD_THRESHOLD)
   end
 end
 
 local function refresh()
-  update_pos_origin()
   check_real_and_clear_fake()
   if state.can_see_entrance() or state.can_see_red() then
     local lid = Game():GetLevel():GetCurrentRoomDesc().ListIndex
     map.clear_fake_neighbors(lid)
   end
-  clear_ultra_fake()
+  clear_fake_by_rooms()
   update_marker()
   need_refresh = false
 end
@@ -187,10 +193,11 @@ end
 function M.render()
   if state.is_ignored() then return end
 
-  if state.is_lost_cursed() or state.is_off_grid() then return end
-
   if tab_hold_cnt <= 0 then return end
 
+  if state.is_lost_cursed() or state.is_off_grid() then return end
+
+  local pos_origin, mirror_offset = update_pos_origin()
   if need_refresh then refresh() end
 
   local is_mirror = state.get_dimension() == C.DIMENSION.MIRROR
@@ -210,7 +217,7 @@ function M.render()
       c = mirror_offset - c
     end
     local pos = Vector(pos_origin.X + c * CELL_W + 8,
-                        pos_origin.Y + r * CELL_H + 7)
+                       pos_origin.Y + r * CELL_H + 7)
     if is_mirror and MinimapAPI and not MinimapAPI:GetConfig("Disable") then
       pos = Vector(pos.X - 9, pos.Y)
     end

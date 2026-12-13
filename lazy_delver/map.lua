@@ -57,13 +57,6 @@ local function parse_room(room_desc)
   local cids = {}
   for i = 1, #shape_offsets do
     cids[i] = shape_offsets[i] + room_desc.GridIndex
-
-    if M.cells[cids[i]] then
-      M.rooms[lid] = M.rooms[M.cells[cids[i]].lid]
-      M.rooms[lid].mirror_lid = lid
-      return
-    end
-
     M.cells[cids[i]] = {
       cid = cids[i],
       lid = lid,
@@ -278,7 +271,7 @@ local function find_ultra_fakes()
       for _, e_cid in ipairs(empty_n_cids) do
         blocked[e_cid] = true
         local cand = M.candidates[e_cid]
-        if cand and cand.secret_type == C.SECRET_TYPE.ULTRA then
+        if cand and cand.secret_type == C.SECRET_TYPE.ULTRA and not cand.lid then
           M.candidates[e_cid] = nil
         end
       end
@@ -303,9 +296,20 @@ function M.reload()
   M.candidates = {}
   M.rooms = {}
 
-  local rooms_raw = level:GetRooms()
-  for lid = 0, rooms_raw.Size - 1 do
-    parse_room(rooms_raw:Get(lid))
+  local is_mirror_stage = state.is_mirror_stage()
+  for cid = 0, C.MAP.SIZE - 1 do
+    local desc = level:GetRoomByIdx(cid, 0)
+    if desc and desc.Data and not M.rooms[desc.ListIndex] then
+      parse_room(desc)
+      if is_mirror_stage then
+        local m_desc = level:GetRoomByIdx(cid, 1)
+        if m_desc and m_desc.Data and m_desc.ListIndex ~= desc.ListIndex then
+          local lid, m_lid = desc.ListIndex, m_desc.ListIndex
+          M.rooms[lid].mirror_lid = m_lid
+          M.rooms[m_lid] = M.rooms[lid]
+        end
+      end
+    end
   end
   for cid, cell in pairs(M.cells) do
     if cell.category == C.CELL.CATEGORY.SECRET then

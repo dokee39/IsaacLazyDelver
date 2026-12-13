@@ -21,46 +21,13 @@ mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, function(_, effect)
   render.refresh()
 end, EffectVariant.BOMB_EXPLOSION)
 
-for _, item in ipairs(state.items.active) do
-  mod:AddCallback(item.mc, function()
-    if item.clear then
-      local lid = Game():GetLevel():GetCurrentRoomDesc().ListIndex
-      map.clear_fake_neighbors(lid)
-    end
-    render.refresh()
-  end, item.type)
+local function on_open_all_doors()
+  if state.is_ignored() then return end
+  local lid = Game():GetLevel():GetCurrentRoomDesc().ListIndex
+  map.clear_fake_neighbors(lid)
+  render.refresh()
 end
 
-mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, function(_, player)
-  if state.is_ignored() then return end
-  local function check(param, has)
-    if not has then
-      param.possess = false
-      return
-    end
-    if not param.possess then
-      param.possess = true
-      render.refresh()
-    end
-  end
-
-  local active0, active1 = player:GetActiveItem(0), player:GetActiveItem(1)
-  check(state.items.red[CollectibleType.COLLECTIBLE_RED_KEY],
-    (active0 == CollectibleType.COLLECTIBLE_RED_KEY) or
-    (active1 == CollectibleType.COLLECTIBLE_RED_KEY)
-  )
-
-  local card0, card1 = player:GetCard(0), player:GetCard(1)
-  check(state.items.red[Card.CARD_CRACKED_KEY],
-    (card0 == Card.CARD_CRACKED_KEY) or
-    (card1 == Card.CARD_CRACKED_KEY)
-  )
-  check(state.items.red[Card.CARD_SOUL_CAIN],
-    (card0 == Card.CARD_SOUL_CAIN) or
-    (card1 == Card.CARD_SOUL_CAIN)
-  )
-
-  for type, param in pairs(state.items.passive) do
-    check(param, player:HasCollectible(type))
-  end
-end)
+mod:AddCallback(ModCallbacks.MC_USE_ITEM, on_open_all_doors, CollectibleType.COLLECTIBLE_DADS_KEY)
+mod:AddCallback(ModCallbacks.MC_USE_CARD, on_open_all_doors, Card.CARD_GET_OUT_OF_JAIL)
+mod:AddCallback(ModCallbacks.MC_USE_CARD, on_open_all_doors, Card.CARD_SOUL_CAIN)

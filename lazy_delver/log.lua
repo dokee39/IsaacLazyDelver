@@ -210,8 +210,8 @@ end
 function M.print_map(map)
   local lines = {}
 
-  for lid = 0, #map.rooms do
-    if map.rooms[lid].lid == lid then
+  for lid, room in pairs(map.rooms) do
+    if room.lid == lid then
       local out = M.print_room(lid, map)
       for _, line in ipairs(out._lines) do
         lines[#lines + 1] = line
